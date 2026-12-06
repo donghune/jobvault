@@ -1,8 +1,8 @@
 // 서버를 켠다. ./jobvault(scripts/launch.ts)가 부르고, 직접 실행해도 된다: node src/server/main.ts
+import { readVersion } from './version.ts'
 import { closeOrphanRuns, stopAllRuns, ensureEgoOnPath } from './runner.ts'
 import { startScheduler } from './scheduler.ts'
 import { removeLegacyInboxDirs } from '../core/inbox.ts'
-import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { serve } from '@hono/node-server'
 import { Vault } from './vault.ts'
@@ -29,7 +29,7 @@ export function startServer(opts: { root?: string; port?: number; quiet?: boolea
       process.exit(0)
     })
   }
-  const version = (JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8')) as { version: string }).version
+  const version = readVersion(process.cwd())
   const app = createApp(vault, { webDir: join(process.cwd(), 'dist', 'web'), version, repoRoot: process.cwd() })
   const port = opts.port ?? PORT
   if (opts.scheduler !== false) startScheduler(root, process.cwd())
