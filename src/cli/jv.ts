@@ -1,7 +1,7 @@
 // jv: 에이전트와 사람이 data/를 바꾸는 입구. 쓰기 전에 규격으로 검사한다.
 //   pnpm jv help 로 명령 목록을 본다.
-import { readFileSync, existsSync } from 'node:fs'
-import { relative, resolve, sep } from 'node:path'
+import { readFileSync, existsSync, readdirSync, type Dirent } from 'node:fs'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 import { dataRoot, readJson, writeJsonAtomic } from '../core/store.ts'
 import { check, type Issue } from '../core/check.ts'
@@ -42,6 +42,8 @@ const HELP = `jv: jobvault 데이터 도구
   jv seen filter [--file <json>]       목록(표준 입력)에서 이미 본 공고를 걸러 {fresh, known, counts}를 낸다
                                        이미 본 공고: jobvault에 있는 것, 같은 찾는 조건에서 30일 안에 보고 뺀 것
   jv seen add [--file <json>]          보고 뺀 공고를 남긴다. [{url, skill, title, reason: mismatch|closed, note}]
+  jv files [<data 안 폴더>]            data 안의 파일 목록(data 기준 경로, 한 줄에 하나). 예: jv files resumes
+                                       Glob 도구가 없는 실행에서 파일을 찾을 때 쓴다. data 밖은 보지 않는다
 
   공통: --by <user|agent:이름> 누가 바꿨는지(기본: 환경에서 추정)
   데이터 폴더는 JOBVAULT_DATA 환경 변수로 바꿀 수 있다(기본: ./data)
@@ -313,6 +315,20 @@ function main() {
           return
         }
         break
+      }
+      case 'files': {
+        // jv files [resumes]  data 안의 파일만 보여 준다(실행 기록 runs/ 는 많아서 직접 줄 때만)
+        const base = resolve(root, sub ?? '.')
+        const rel = relative(root, base)
+        if (rel.startsWith('..') || isAbsolute(rel)) fail('data 폴더 안의 경로만 볼 수 있습니다')
+        if (!existsSync(base)) fail(`없는 폴더입니다: ${sub}`)
+        const list = (readdirSync(base, { recursive: true, withFileTypes: true }) as Dirent[])
+          .filter((d) => d.isFile())
+          .map((d) => relative(root, join(d.parentPath, d.name)).split(sep).join('/').normalize('NFC'))
+          .filter((p) => sub !== undefined || !(p.startsWith('runs/') || p.startsWith('.history/')))
+          .sort()
+        for (const p of list) console.log(p)
+        return
       }
     }
     fail(`모르는 명령입니다: ${[cmd, sub].filter(Boolean).join(' ')}. pnpm jv help 로 목록을 보세요`)

@@ -13,7 +13,7 @@ jobvault:
 
 ## 순서
 
-1. `data/resumes/*/resume.json`에서 `isSource: true`인 판을 고른다. 없으면 날짜가 가장 최근인 판.
+1. `data/resumes/*/resume.json`에서 `isSource: true`인 판을 고른다. 없으면 날짜가 가장 최근인 판. 폴더 목록은 `pnpm -s jv files resumes`로 본다(Glob 도구가 없어도 된다).
 2. 그 폴더의 원본 파일을 읽는다. PDF는 에이전트의 파일 읽기 도구로 읽는다. 읽을 수 없는 형식이면 사용자에게 텍스트로 붙여 달라고 한다(대화일 때).
 3. 내용을 나눈다:
    - `experiences`: 회사, 역할, 기간(YYYY-MM), 고용 형태, 한 줄 요약, 성과(한 줄씩, 숫자는 이력서에 적힌 그대로), 기술
@@ -23,8 +23,12 @@ jobvault:
 5. 저장: 전체를 JSON으로 만들어 `jv`로 쓴다. 메타 필드는 빼고 내용만 준다.
 
 ```bash
-pnpm -s jv profile set career --file /tmp/career.json
+pnpm -s jv profile set career <<'EOF'
+{ "experiences": [ … ], "projects": [ … ], "education": [ … ], "certifications": [ … ] }
+EOF
 ```
+
+화면 버튼 실행에서는 임시 파일(`/tmp/…`)을 쓸 수 없고 파이프(`|`)도 막혀 있다. JSON은 위처럼 heredoc으로 넘긴다.
 
 6. `me.json`을 채운다(`jv profile set me`).
    - `me.json`이 없으면(처음 설정에서 이력서부터 올린 경우) 이력서로 새로 만든다.

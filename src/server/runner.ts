@@ -198,8 +198,10 @@ export const READERS = [
 export const CLAUDE_TOOL_GUIDE = [
   '이 실행에서 쓸 수 있는 도구:',
   '- 파일 읽기는 Read, 파일 찾기는 Glob, 내용 찾기는 Grep 도구로 한다. 저장소 폴더와 데이터 폴더만 읽힌다.',
+  '- Glob이나 Grep 도구가 없는 실행이면 데이터 폴더의 파일 목록은 pnpm -s jv files [폴더](예: pnpm -s jv files resumes)로 본다.',
   '- Bash는 pnpm -s jv, pnpm -s check, node scripts/*.ts, node .agents/skills/<스킬>/scripts/*.ts, echo 만 허용된다.',
   '- cat, sed, head, ls, grep, find, cp, mv 같은 셸 명령과 ; && | for 로 이은 명령은 거절된다. 쓰지 않는다.',
+  "- 임시 파일(/tmp 등)은 쓸 수 없다. jv에 줄 JSON은 heredoc으로 넘긴다: pnpm -s jv profile set career <<'EOF' … EOF",
 ].join('\n')
 
 export function claudePermissions(root: string, task: string): { allowed: string[]; disallowed: string[] } {

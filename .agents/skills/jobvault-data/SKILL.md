@@ -34,8 +34,17 @@ jobvault:
 | 실행 단계 | `pnpm -s jv run step RUN-… --skill source-wanted --status done --added 7` | |
 | 실행 끝 | `pnpm -s jv run finish RUN-…` | 검사까지 한다. 실패하면 종료 코드 1 |
 | 검사 | `pnpm -s check` (`--json`, `--fix`) | |
+| 파일 목록 | `pnpm -s jv files resumes` | data 기준 경로를 한 줄에 하나씩. 폴더를 안 주면 runs/를 뺀 data 전체 |
 
 `--file <경로>`로 표준 입력 대신 파일을 줄 수 있다. 결과는 한 줄 JSON이다.
+
+화면 버튼으로 띄운 실행에서는 임시 파일을 쓸 수 없고 파이프(`echo … | pnpm -s jv …`)도 막힌다. 표준 입력은 heredoc으로 준다.
+
+```bash
+pnpm -s jv profile patch me <<'EOF'
+{ "headline": "…" }
+EOF
+```
 
 ## 공고 더하기와 중복
 

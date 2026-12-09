@@ -30,7 +30,11 @@ jobvault:
 지원 기록의 `events`에 「면접 준비 메모」를 하나 더하고, 질문 목록은 `note`에 넣는다. 다음 할 일이 비었으면 `next`를 면접 일정으로 채운다.
 
 ```bash
-pnpm -s jv app set A-0001 --file /tmp/app-patch.json
+pnpm -s jv app set A-0001 <<'EOF'
+{ "events": [ … ], "next": … }
+EOF
 ```
+
+임시 파일(`/tmp/…`)과 파이프(`|`)는 화면 버튼 실행에서 막힌다. JSON은 heredoc으로 넘긴다.
 
 `events`는 통째로 덮어쓰므로, 기존 기록을 읽어 뒤에 붙인 배열을 넘긴다.
