@@ -238,6 +238,14 @@ describe('낸 이력서', () => {
     expect(JSON.parse(readFileSync(join(root, 'applications', `${two.id}.json`), 'utf8')).documents).toEqual([])
   })
 
+  it('macOS가 보낸 풀어 쓴 자모(NFD) 파일 이름은 완성형(NFC)으로 저장한다', () => {
+    const nfd = '유동훈_이력서.pdf'.normalize('NFD')
+    const cv = ops.addResume(root, { label: '기본 이력서', date: '2026-12-01', isSource: true, note: '' }, { name: nfd, bytes: new Uint8Array([1]) }, by)
+    const doc = JSON.parse(readFileSync(join(root, 'resumes', cv.id, 'resume.json'), 'utf8'))
+    expect(doc.file).toBe('유동훈_이력서.pdf'.normalize('NFC'))
+    expect(readdirSync(join(root, 'resumes', cv.id))).toContain('유동훈_이력서.pdf'.normalize('NFC'))
+  })
+
   it('잘못 붙인 서류를 빼면 목록에서 빠지고 사본은 _removed 로 옮겨진다', () => {
     const cv = ops.addResume(root, { label: '기본 이력서', date: '2026-12-01', isSource: true, note: '' }, { name: 'cv.pdf', bytes: new Uint8Array([1]) }, by)
     const { id } = ops.addApplication(root, { companyId: 'noeul-labs', title: 'x' }, by)

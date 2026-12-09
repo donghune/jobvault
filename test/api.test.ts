@@ -140,6 +140,16 @@ describe('uniqueFileName', () => {
     expect(uniqueFileName(dir, '포트폴리오.pdf')).toBe('포트폴리오-3.pdf')
   })
 
+  it('풀어 쓴 자모(NFD) 이름을 완성형(NFC)으로 바꾸고, 이미 있는 NFC 파일과 같은 이름으로 본다', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'jv-upload-'))
+    const nfc = '포트폴리오.pdf'.normalize('NFC')
+    expect(uniqueFileName(dir, nfc.normalize('NFD'))).toBe(nfc)
+    writeFileSync(join(dir, nfc), 'a')
+    expect(uniqueFileName(dir, nfc.normalize('NFD'))).toBe('포트폴리오-2.pdf'.normalize('NFC'))
+    // 라틴 문자의 결합 악센트가 _ 로 깨지지 않는다
+    expect(uniqueFileName(dir, 'résumé.pdf'.normalize('NFD'))).toBe('résumé.pdf'.normalize('NFC'))
+  })
+
   it('경로와 위험한 이름을 걷어 낸다', () => {
     const dir = mkdtempSync(join(tmpdir(), 'jv-upload-'))
     expect(uniqueFileName(dir, '../../etc/passwd')).toBe('passwd')

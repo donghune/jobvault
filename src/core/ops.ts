@@ -574,8 +574,9 @@ export function dismissDuplicate(root: string, a: string, b: string, by: string)
 
 // ---------------------------------------------------------------- 이력서와 낸 서류
 
+// 파일 이름은 완성형(NFC)으로 둔다. macOS가 보내는 풀어 쓴 자모(NFD) 그대로면 에이전트가 같은 이름으로 열지 못한다
 const safeFileName = (name: string) => {
-  const base = name.split(/[\\/]/).pop() ?? 'file'
+  const base = name.normalize('NFC').split(/[\\/]/).pop() ?? 'file'
   const cleaned = base.replace(/[^\p{L}\p{N}._ -]+/gu, '_').trim()
   return cleaned.length > 0 && cleaned !== 'resume.json' ? cleaned : 'file'
 }

@@ -103,8 +103,9 @@ const approveBody = z.strictObject({ sha: z.string().regex(/^[0-9a-f]{64}$/, '�
 // ---------------------------------------------------------------- 파일 올리기
 
 // ops 와 같은 규칙으로 파일 이름을 다듬고, 같은 이름이 이미 있으면 -2, -3 을 붙인다(덮어쓰지 않는다)
+// macOS는 한글 파일 이름을 풀어 쓴 자모(NFD)로 보낸다. 에이전트가 치는 경로는 완성형(NFC)이라 NFC로 맞춘다
 export function uniqueFileName(dir: string, raw: string): string {
-  const base = raw.split(/[\\/]/).pop() ?? 'file'
+  const base = raw.normalize('NFC').split(/[\\/]/).pop() ?? 'file'
   const cleaned = base.replace(/[^\p{L}\p{N}._ -]+/gu, '_').trim()
   const name = cleaned.length > 0 && cleaned !== 'resume.json' && cleaned !== '.' && cleaned !== '..' ? cleaned : 'file'
   if (!existsSync(join(dir, name))) return name
@@ -122,10 +123,10 @@ async function fileFrom(c: Context): Promise<{ fields: Record<string, string>; f
   const fields: Record<string, string> = {}
   let file: { name: string; bytes: Uint8Array } | null = null
   for (const [k, v] of Object.entries(form)) {
-    if (typeof v === 'string') fields[k] = v
+    if (typeof v === 'string') fields[k] = v.normalize('NFC')
     else if (v instanceof File && v.size > 0) {
       if (v.size > UPLOAD_MAX_BYTES) throw new BadRequest('파일이 너무 큽니다(20MB까지)')
-      file = { name: v.name, bytes: new Uint8Array(await v.arrayBuffer()) }
+      file = { name: v.name.normalize('NFC'), bytes: new Uint8Array(await v.arrayBuffer()) }
     }
   }
   return { fields, file }
